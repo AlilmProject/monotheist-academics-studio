@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Monotheist Academics Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --primary: #0B1B3D;
+    --primary-light: #162E5E;
+    --accent: #D4AF37;
+    --accent-soft: #FBF6E2;
+    --bg: #F3F5F9;
+    --card: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --pass-bg: #DCFCE7;
+    --pass-text: #166534;
+    --comp-bg: #FEF3C7;
+    --comp-text: #92400E;
+    --fail-bg: #FEE2E2;
+    --fail-text: #991B1B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
+    display: flex; min-height: 100vh;
+  }
+  /* Sidebar */
+  .sidebar {
+    width: 260px; background: var(--primary); color: #fff; display: flex; flex-direction: column;
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; transition: transform .25s ease;
+  }
+  .brand-box {
+    padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.12);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-crest {
+    width: 40px; height: 40px; border-radius: 10px; background: var(--accent); color: var(--primary);
+    display: grid; place-items: center; font-weight: 800; font-size: 18px; flex-shrink: 0;
+  }
+  .brand-title { font-size: 14px; font-weight: 800; line-height: 1.2; color: var(--accent); }
+  .brand-sub { font-size: 11px; color: rgba(255,255,255,0.75); }
+  .nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .nav-btn {
+    width: 100%; border: none; background: transparent; color: rgba(255,255,255,0.82);
+    text-align: left; padding: 10px 12px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 10px; margin-bottom: 4px;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-btn.active { background: var(--accent); color: var(--primary); font-weight: 700; }
+  .sidebar-footer {
+    padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 11px; color: rgba(255,255,255,0.7);
+  }
+  /* Main */
+  .main { margin-left: 260px; flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    background: #fff; border-bottom: 1px solid var(--border); padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    position: sticky; top: 0; z-index: 30;
+  }
+  .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mobile-menu-btn { display: none; background: var(--primary); color: #fff; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  .pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .pill-demo { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+  .pill-pro { background: #DCFCE7; color: #166534; border: 1px solid #22C55E; }
+  .pill-expired { background: #FEE2E2; color: #991B1B; border: 1px solid #EF4444; }
+  .pill-pin-locked { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; cursor: pointer; }
+  .pill-pin-open { background: #DBEAFE; color: #1E40AF; border: 1px solid #3B82F6; cursor: pointer; }
+  .content { padding: 18px; max-width: 1280px; width: 100%; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--primary); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .card h3 { margin: 0 0 10px; font-size: 14px; color: var(--primary); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+    font-family: inherit; font-size: 13px; background: #fff; color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: var(--primary); }
+  .btn {
+    border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: opacity .15s;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-gold { background: var(--accent); color: var(--primary); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+  .btn-danger { background: #DC2626; color: #fff; }
+  .btn-success { background: #16A34A; color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  /* Tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { background: var(--primary); color: var(--accent); padding: 9px 8px; text-align: left; white-space: nowrap; }
+  td { padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  .num-inp { width: 54px; padding: 4px 5px; text-align: center; font-weight: 600; }
+  .fail-cell { background: #FEE2E2 !important; color: #991B1B !important; font-weight: 700; }
+  .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+  .badge-pass { background: var(--pass-bg); color: var(--pass-text); }
+  .badge-comp { background: var(--comp-bg); color: var(--comp-text); }
+  .badge-fail { background: var(--fail-bg); color: var(--fail-text); }
+  /* Multilingual */
+  .lang-ur, .lang-ks { font-family: 'Noto Nastaliq Urdu', serif; direction: rtl; text-align: right; line-height: 2.2; }
+  .lang-ar { font-family: 'Amiri', serif; direction: rtl; text-align: right; line-height: 1.9; font-size: 16px; }
+  .lang-hi { font-family: 'Noto Sans Devanagari', sans-serif; direction: ltr; text-align: left; }
+  .lang-en { font-family: 'Inter', sans-serif; direction: ltr; text-align: left; }
+  /* Print Sheets */
+  .a4-sheet {
+    background: #fff; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 14mm;
+    position: relative; box-shadow: 0 8px 30px rgba(15,23,42,0.12); overflow: hidden; color: #111827;
+  }
+  .demo-watermark {
+    position: absolute; inset: 0; display: none; place-items: center; pointer-events: none; z-index: 20;
+  }
+  .demo-watermark span {
+    font-size: 52px; font-weight: 900; color: rgba(220, 38, 38, 0.14);
+    transform: rotate(-32deg); border: 6px solid rgba(220, 38, 38, 0.16); padding: 12px 32px;
+    letter-spacing: 3px; text-transform: uppercase;
+  }
+  body.is-demo .demo-watermark { display: grid; }
+  /* Royal Heritage Marks Card */
+  .mc-royal {
+    border: 4px double var(--primary); padding: 12px; position: relative; min-height: 268mm;
+  }
+  .mc-royal-inner { border: 1.5px solid var(--accent); padding: 14px; min-height: 262mm; position: relative; }
+  .mc-header { text-align: center; border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 12px; }
+  .mc-header.modern {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff;
+    padding: 16px; border-radius: 10px; border-bottom: 4px solid var(--accent);
+    display: flex; align-items: center; justify-content: space-between; text-align: left;
+  }
+  .mc-ribbon {
+    display: inline-block; background: var(--primary); color: var(--accent);
+    padding: 5px 20px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 1px; margin-top: 6px;
+  }
+  .mc-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .mc-kpi {
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; background: #F8FAFC;
+  }
+  .mc-kpi .k { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .mc-kpi .v { font-size: 16px; font-weight: 800; color: var(--primary); margin-top: 2px; }
+  .mc-sigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; text-align: center; font-size: 12px; }
+  .sig-line { border-top: 1px solid #334155; padding-top: 5px; font-weight: 700; margin-top: 34px; }
+  /* ID Cards */
+  .id-mat { background: #E2E8F0; padding: 24px; border-radius: 12px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+  .id-card {
+    background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 25px rgba(15,23,42,0.18);
+    position: relative; border: 1px solid #CBD5E1; display: flex; flex-direction: column;
+  }
+  .id-portrait { width: 54mm; height: 86mm; }
+  .id-landscape { width: 86mm; height: 54mm; }
+  .id-top-wave {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff;
+    padding: 8px; text-align: center; border-bottom: 3px solid var(--accent);
+  }
+  .id-photo {
+    width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--accent);
+    object-fit: cover; margin: 8px auto 4px; display: block; background: #F1F5F9;
+  }
+  .id-batch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; justify-items: center; }
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(11,27,61,0.72); z-index: 100;
+    display: none; place-items: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal {
+    background: #fff; border-radius: 14px; max-width: 480px; width: 100%; padding: 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+  .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .pin-pad button { padding: 12px; font-size: 16px; font-weight: 700; border-radius: 8px; border: 1px solid var(--border); background: #F8FAFC; cursor: pointer; }
+  .pin-pad button:hover { background: var(--accent-soft); }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: var(--primary); color: #fff;
+    padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 200;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: none; border-left: 4px solid var(--accent);
+  }
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .mobile-menu-btn { display: inline-flex; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .a4-sheet { width: 100%; min-height: auto; padding: 12px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .sidebar, .topbar, .no-print, .toast, .modal-backdrop { display: none !important; }
+    .main { margin-left: 0 !important; }
+    .content { padding: 0 !important; max-width: none !important; }
+    .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+    .a4-sheet { box-shadow: none !important; margin: 0 !important; page-break-after: always; }
+  }
+</style>
+</head>
+<body class="is-demo">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="brand-box">
+    <div class="brand-crest">M</div>
+    <div>
+      <div class="brand-title">The Monotheist</div>
+      <div class="brand-sub">Academics Studio</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="switchTab('tab-profile', this)">1. School Profile & Rules</button>
+    <button class="nav-btn" onclick="switchTab('tab-marks', this)">2. Marks Entry & Excel</button>
+    <button class="nav-btn" onclick="switchTab('tab-markscard', this)">3. Marks Card Studio</button>
+    <button class="nav-btn" onclick="switchTab('tab-exam', this)">4. 5-Script Exam Paper</button>
+    <button class="nav-btn" onclick="switchTab('tab-cert', this)">5. Certificate Studio</button>
+    <button class="nav-btn" onclick="switchTab('tab-idcard', this)">6. Executive ID Cards</button>
+    <button class="nav-btn" onclick="switchTab('tab-notes', this)">7. Multilingual Notes</button>
+    <button class="nav-btn" onclick="switchTab('tab-sync', this)">8. Drive Sync & License</button>
+  </nav>
+  <div class="sidebar-footer">
+    The Monotheist Academics Studio<br>
+    JKUT 100-Mark &amp; Multi-School Suite
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <select id="activeClassSel" style="width:auto;font-weight:700;" onchange="changeClassOrTerm()"></select>
+      <button class="btn btn-outline btn-sm" onclick="addNewClass()">+ Class</button>
+      <select id="activeTermSel" style="width:auto;font-weight:700;" onchange="changeClassOrTerm()"></select>
+      <button class="btn btn-outline btn-sm" onclick="addNewTerm()">+ Term</button>
+    </div>
+    <div class="topbar-right">
+      <span id="pinBadge" class="pill pill-pin-locked" onclick="togglePrincipalPin()">🔒 Principal Locked</span>
+      <span id="licenseBadge" class="pill pill-demo">DEMO MODE</span>
+    </div>
+  </header>
+
+  <div class="content">
+    <!-- TAB 1: SCHOOL PROFILE -->
+    <section id="tab-profile" class="tab-panel active">
+      <div class="card">
+        <h2>School Profile &amp; Brand Identity <button class="btn btn-primary btn-sm" onclick="requirePin(saveProfile)">Save Profile</button></h2>
+        <div class="grid-3">
+          <div><label>School Name</label><input id="p_name" /></div>
+          <div><label>Motto / Tagline</label><input id="p_motto" /></div>
+          <div><label>Registration No.</label><input id="p_reg" /></div>
+          <div><label>Address &amp; Phone</label><input id="p_addr" /></div>
+          <div><label>Academic Session</label><input id="p_session" /></div>
+          <div><label>Principal Name</label><input id="p_principal" /></div>
+          <div><label>Official School Gmail</label><input id="p_email" /></div>
+          <div>
+            <label>Brand Theme</label>
+            <select id="p_theme" onchange="applyTheme(this.value)">
+              <option value="oxford">Oxford Royal (Blue &amp; Gold)</option>
+              <option value="emerald">Kashmir Emerald (Green &amp; Gold)</option>
+              <option value="crimson">Heritage Crimson (Maroon &amp; Gold)</option>
+              <option value="slate">Modern Slate (Charcoal &amp; Sky)</option>
+            </select>
+          </div>
+          <div>
+            <label>Assessment Mode</label>
+            <select id="p_mode">
+              <option value="jkut">JKUT 100-Mark (FA1–FA6 [30] + Co-Curr [20] + SA [50])</option>
+              <option value="standard">Standard Single-Exam Mode (/100 per subject)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:12px;">
+          <div><label>Upload School Logo</label><input type="file" accept="image/*" onchange="uploadAsset(event,'logo')" /></div>
+          <div><label>Upload Principal Signature</label><input type="file" accept="image/*" onchange="uploadAsset(event,'sig')" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Pass / Compartment / Fail Rules</h2>
+        <div class="grid-4">
+          <div>
+            <label>Subject-Wise Pass Rule</label>
+            <select id="r_subwise">
+              <option value="on">ON (Fail any subject = Compartment/Fail)</option>
+              <option value="off">OFF (Overall % only)</option>
+            </select>
+          </div>
+          <div><label>Min Subject Pass %</label><input type="number" id="r_submin" value="33" /></div>
+          <div><label>Min Overall Pass %</label><input type="number" id="r_ovrmin" value="33" /></div>
+          <div><label>Max Failed Subjects for Compartment</label><input type="number" id="r_compmax" value="2" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MARKS ENTRY & EXCEL -->
+    <section id="tab-marks" class="tab-panel">
+      <div class="card">
+        <h2>
+          Marks Entry &amp; Excel Sync
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="lockTermBtn" onclick="requirePin(toggleTermLock)">🔓 Term Unlocked</button>
+            <button class="btn btn-gold btn-sm" onclick="addStudentPrompt()">+ Add Student</button>
+            <button class="btn btn-success btn-sm" onclick="exportExcel()">Export Excel (.xlsx)</button>
+            <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+              Import Excel <input type="file" accept=".xlsx,.xls" style="display:none;" onchange="importExcel(event)" />
+            </label>
+          </div>
+        </h2>
+        <div class="toolbar">
+          <label style="margin:0;">View:</label>
+          <select id="marksViewMode" style="width:auto;" onchange="renderMarksTable()">
+            <option value="jkut_subject">JKUT Subject-Wise Entry (FA1–FA6 + Co-Curr + SA)</option>
+            <option value="consolidated">All-Subjects Consolidated Summary</option>
+          </select>
+          <select id="marksSubjectSel" style="width:auto;" onchange="renderMarksTable()"></select>
+        </div>
+        <div class="table-wrap" id="marksTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MARKS CARD STUDIO -->
+    <section id="tab-markscard" class="tab-panel">
+      <div class="card no-print">
+        <h2>Executive Marks Card Studio</h2>
+        <div class="toolbar">
+          <select id="mcStudentSel" style="width:220px;" onchange="renderMarksCard()"></select>
+          <select id="mcTemplateSel" style="width:200px;" onchange="renderMarksCard()">
+            <option value="royal">Royal Heritage (Ornamental)</option>
+            <option value="modern">Modern Academic (Gradient)</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="safePrint('single-mc')">Print / Save PDF</button>
+          <button class="btn btn-gold btn-sm" onclick="printBulkMarksCards()">Bulk Print Entire Class</button>
+          <button class="btn btn-success btn-sm" onclick="copyWhatsAppSummary()">Copy WhatsApp Summary</button>
+        </div>
+      </div>
+      <div id="mcPreviewHost"></div>
+    </section>
+
+    <!-- TAB 4: 5-SCRIPT EXAM PAPER MAKER -->
+    <section id="tab-exam" class="tab-panel">
+      <div class="card no-print">
+        <h2>Multilingual Exam Paper Maker (5 Scripts)</h2>
+        <div class="grid-4">
+          <div>
+            <label>Language / Script</label>
+            <select id="ex_lang" onchange="renderExamPaper()">
+              <option value="en">English (LTR)</option>
+              <option value="ur">Urdu — اُردو (RTL Nastaliq)</option>
+              <option value="ks">Kashmiri — کٲشُر (RTL Nastaliq)</option>
+              <option value="ar">Arabic — العربية (RTL Amiri)</option>
+              <option value="hi">Hindi — हिन्दी (LTR Devanagari)</option>
+            </select>
+          </div>
+          <div><label>Subject</label><input id="ex_sub" value="Urdu / General Science" oninput="renderExamPaper()" /></div>
+          <div><label>Time Allowed</label><input id="ex_time" value="2 Hours 30 Mins" oninput="renderExamPaper()" /></div>
+          <div><label>Exam Title</label><input id="ex_title" value="Summative Assessment — 2026" oninput="renderExamPaper()" /></div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Questions (format: Question text | Marks — one per line)</label>
+          <textarea id="ex_qs" rows="6" oninput="renderExamPaper()">Define photosynthesis and write its chemical equation. | 5
+Explain the water cycle with a neat labeled diagram. | 10
+Write a short note on conservation of forests in Jammu & Kashmir. | 5</textarea>
+        </div>
+        <div class="toolbar" style="margin-top:10px;">
+          <button class="btn btn-primary btn-sm" onclick="safePrint('exam')">Print / Save Exam Paper PDF</button>
+        </div>
+      </div>
+      <div id="examPreviewHost"></div>
+    </section>
+
+    <!-- TAB 5: CERTIFICATE STUDIO -->
+    <section id="tab-cert" class="tab-panel">
+      <div class="card no-print">
+        <h2>Certificate Studio</h2>
+        <div class="grid-4">
+          <div><label>Student</label><select id="cert_stu" onchange="renderCertificate()"></select></div>
+          <div>
+            <label>Certificate Type</label>
+            <select id="cert_type" onchange="renderCertificate()">
+              <option value="Bonafide">Bonafide Certificate</option>
+              <option value="Character">Character Certificate</option>
+              <option value="Transfer">Transfer Certificate (TC — PIN Required)</option>
+              <option value="Merit">Certificate of Merit</option>
+              <option value="Participation">Certificate of Participation</option>
+            </select>
+          </div>
+          <div><label>Purpose / Achievement</label><input id="cert_purpose" value="Scholarship Application / Official Verification" oninput="renderCertificate()" /></div>
+          <div><label>Issue Date</label><input type="date" id="cert_date" onchange="renderCertificate()" /></div>
+        </div>
+        <div class="toolbar" style="margin-top:10px;">
+          <button class="btn btn-primary btn-sm" onclick="issueAndPrintCert()">Issue &amp; Print Certificate</button>
+        </div>
+      </div>
+      <div id="certPreviewHost"></div>
+    </section>
+
+    <!-- TAB 6: ID CARD STUDIO -->
+    <section id="tab-idcard" class="tab-panel">
+      <div class="card no-print">
+        <h2>Executive CR80 ID Card Studio</h2>
+        <div class="toolbar">
+          <select id="idStudentSel" style="width:200px;" onchange="renderIdCards()"></select>
+          <select id="idLayoutSel" style="width:180px;" onchange="renderIdCards()">
+            <option value="wave">Curved Ribbon Wave</option>
+            <option value="lanyard">Executive Lanyard</option>
+            <option value="crest">Royal Crest</option>
+          </select>
+          <select id="idOrientSel" style="width:160px;" onchange="renderIdCards()">
+            <option value="portrait">Portrait (54×86mm)</option>
+            <option value="landscape">Landscape (86×54mm)</option>
+          </select>
+          <label class="btn btn-gold btn-sm" style="margin:0;cursor:pointer;">
+            Bulk Photo Upload (by Roll No)
+            <input type="file" accept="image/*" multiple style="display:none;" onchange="bulkUploadPhotos(event)" />
+          </label>
+          <button class="btn btn-primary btn-sm" onclick="printBatchIdCards()">9-Up A4 Batch Print</button>
+        </div>
+      </div>
+      <div id="idPreviewHost"></div>
+    </section>
+
+    <!-- TAB 7: MULTILINGUAL NOTES -->
+    <section id="tab-notes" class="tab-panel">
+      <div class="card no-print">
+        <h2>Multilingual Notes &amp; Handout Maker</h2>
+        <div class="grid-3">
+          <div>
+            <label>Language / Script</label>
+            <select id="nt_lang" onchange="renderNotes()">
+              <option value="en">English (LTR)</option>
+              <option value="ur">Urdu — اُردو (RTL Nastaliq)</option>
+              <option value="ks">Kashmiri — کٲشُر (RTL Nastaliq)</option>
+              <option value="ar">Arabic — العربية (RTL Amiri)</option>
+              <option value="hi">Hindi — हिन्दी (LTR Devanagari)</option>
+            </select>
+          </div>
+          <div><label>Chapter / Topic Title</label><input id="nt_title" value="Chapter 1: Cell Structure & Functions" oninput="renderNotes()" /></div>
+          <div><label>Subject &amp; Teacher</label><input id="nt_sub" value="Science — Class 8" oninput="renderNotes()" /></div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Handout Content</label>
+          <textarea id="nt_body" rows="6" oninput="renderNotes()">1. The cell is the basic structural and functional unit of all living organisms.
+2. Plant cells contain a rigid cell wall and chloroplasts for photosynthesis.
+3. The nucleus controls all cellular activities and stores genetic information.</textarea>
+        </div>
+        <div class="toolbar" style="margin-top:10px;">
+          <button class="btn btn-primary btn-sm" onclick="safePrint('notes')">Print / Save Handout PDF</button>
+        </div>
+      </div>
+      <div id="notesPreviewHost"></div>
+    </section>
+
+    <!-- TAB 8: DRIVE SYNC & LICENSE -->
+    <section id="tab-sync" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Google Drive Two-Way Sync</h2>
+          <label>Google Apps Script Web App URL (ends with /exec)</label>
+          <input id="sync_url" placeholder="https://script.google.com/macros/s/.../exec" />
+          <div class="toolbar" style="margin-top:12px;">
+            <button class="btn btn-primary btn-sm" onclick="saveSyncUrl()">Save Sync URL</button>
+            <button class="btn btn-success btn-sm" onclick="pushToDrive()">⬆ Push to Drive</button>
+            <button class="btn btn-gold btn-sm" onclick="pullFromDrive()">⬇ Pull from Drive</button>
+          </div>
+          <p id="syncStatus" style="font-size:12px;color:var(--muted);margin:6px 0 0;">Status: Ready. Paste your deployed Web App URL above.</p>
+        </div>
+
+        <div class="card">
+          <h2>License Activation &amp; Security</h2>
+          <label>Enter Pro License Key (Test keys: TMIL-2026-PRO or EDUPULSE-2026)</label>
+          <div style="display:flex;gap:8px;">
+            <input id="lic_input" placeholder="TMIL-2026-PRO" />
+            <button class="btn btn-gold btn-sm" onclick="activateLicense()">Activate</button>
+          </div>
+          <div class="toolbar" style="margin-top:12px;">
+            <button class="btn btn-outline btn-sm" onclick="simulateExpired()">Simulate Expired License</button>
+            <button class="btn btn-outline btn-sm" onclick="requirePin(changePrincipalPin)">Change Principal PIN</button>
+            <button class="btn btn-danger btn-sm" onclick="requirePin(resetAllData)">Reset First-Time Setup</button>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:6px 0 0;">Default Principal PIN: <b>1234</b></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- REGISTRATION MODAL -->
+<div class="modal-backdrop" id="regModal">
+  <div class="modal">
+    <h2 style="margin:0 0 6px;color:var(--primary);">Welcome to The Monotheist Academics Studio</h2>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 14px;">Register your school once to initialize your local workspace and Google Drive sync.</p>
+    <div style="display:grid;gap:10px;">
+      <div><label>School Name *</label><input id="reg_name" value="The Monotheist Institute of Learning" /></div>
+      <div><label>Official School Gmail Address *</label><input id="reg_email" placeholder="schoolname@gmail.com" /></div>
+      <div><label>Pro License Key (Optional — leave blank for Free Demo)</label><input id="reg_key" placeholder="TMIL-2026-PRO" /></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="completeRegistration(true)">Start Free Demo Mode</button>
+      <button class="btn btn-primary" onclick="completeRegistration(false)">Register &amp; Activate</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN MODAL -->
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal" style="max-width:320px;text-align:center;">
+    <h3 style="margin:0 0 6px;color:var(--primary);">Principal PIN Required</h3>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Enter 4-digit PIN (Default: 1234)</p>
+    <input id="pinDisplay" type="password" readonly style="text-align:center;font-size:22px;letter-spacing:8px;font-weight:800;" />
+    <div class="pin-pad">
+      <button onclick="pinKey('1')">1</button><button onclick="pinKey('2')">2</button><button onclick="pinKey('3')">3</button>
+      <button onclick="pinKey('4')">4</button><button onclick="pinKey('5')">5</button><button onclick="pinKey('6')">6</button>
+      <button onclick="pinKey('7')">7</button><button onclick="pinKey('8')">8</button><button onclick="pinKey('9')">9</button>
+      <button onclick="pinClear()">C</button><button onclick="pinKey('0')">0</button><button onclick="pinSubmit()" style="background:var(--primary);color:#fff;">OK</button>
+    </div>
+    <button class="btn btn-outline btn-sm" style="margin-top:10px;width:100%;justify-content:center;" onclick="closePinModal()">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'tmil_academics_studio_v4';
+const SUBJECTS = ['English', 'Mathematics', 'Science', 'Social Science', 'Urdu', 'Computer'];
+const THEMES = {
+  oxford:  { p: '#0B1B3D', pl: '#162E5E', a: '#D4AF37' },
+  emerald: { p: '#064E3B', pl: '#065F46', a: '#D4AF37' },
+  crimson: { p: '#7F1D1D', pl: '#991B1B', a: '#EAB308' },
+  slate:   { p: '#1E293B', pl: '#334155', a: '#38BDF8' }
+};
+
+function makeJkut(fa, co, sa) {
+  return { fa: [fa, fa, fa, fa, fa, fa], co, sa };
+}
+
+function defaultState() {
+  return {
+    registered: false,
+    license: 'DEMO', // DEMO | PRO | EXPIRED
+    pin: '1234',
+    syncUrl: '',
+    profile: {
+      name: 'The Monotheist Institute of Learning',
+      motto: 'Knowledge, Character, Excellence',
+      reg: 'REG-JK-2026-001',
+      addr: 'Pattan, Baramulla, J&K | 9876543210',
+      session: '2026–27',
+      principal: 'The Monotheist',
+      email: '',
+      theme: 'oxford',
+      mode: 'jkut',
+      logo: '',
+      sig: '',
+      rules: { subwise: 'on', submin: 33, ovrmin: 33, compmax: 2 }
+    },
+    classes: ['Class 8 - A', 'Class 7 - A', 'Class 6 - A'],
+    terms: ['Annual Exam', 'Mid-Term'],
+    activeClass: 'Class 8 - A',
+    activeTerm: 'Annual Exam',
+    lockedTerms: {},
+    certs: [],
+    students: [
+      { id: 'STD-2026-001', roll: '101', name: 'Aariz Ahmad', father: 'Tariq Ahmad', cls: 'Class 8 - A', phone: '9876543210', blood: 'B+', addr: 'Hamray, Pattan', photo: '',
+        marks: { 'Annual Exam': { English: makeJkut(5,18,46), Mathematics: makeJkut(5,19,48), Science: makeJkut(4,18,44), 'Social Science': makeJkut(5,17,45), Urdu: makeJkut(5,18,46), Computer: makeJkut(5,19,47) } } },
+      { id: 'STD-2026-002', roll: '102', name: 'Faizan Lone', father: 'Bashir Ahmad', cls: 'Class 8 - A', phone: '9876543211', blood: 'O+', addr: 'Lolipora, Pattan', photo: '',
+        marks: { 'Annual Exam': { English: makeJkut(4,15,35), Mathematics: makeJkut(1,8,10), Science: makeJkut(4,14,32), 'Social Science': makeJkut(4,15,34), Urdu: makeJkut(4,16,36), Computer: makeJkut(4,15,35) } } },
+      { id: 'STD-2026-003', roll: '103', name: 'Hiba Dar', father: 'Mushtaq Ahmad', cls: 'Class 8 - A', phone: '9876543212', blood: 'A+', addr: 'Pattan Main', photo: '',
+        marks: { 'Annual Exam': { English: makeJkut(1,8,12), Mathematics: makeJkut(1,6,10), Science: makeJkut(1,7,11), 'Social Science': makeJkut(3,12,25), Urdu: makeJkut(3,13,28), Computer: makeJkut(3,12,26) } } },
+      { id: 'STD-2026-004', roll: '201', name: 'Zoya Mir', father: 'Farooq Mir', cls: 'Class 7 - A', phone: '9876543213', blood: 'AB+', addr: 'Nillah, Pattan', photo: '',
+        marks: { 'Annual Exam': { English: makeJkut(4,17,40), Mathematics: makeJkut(4,16,38), Science: makeJkut(5,18,42), 'Social Science': makeJkut(4,17,40), Urdu: makeJkut(5,18,44), Computer: makeJkut(5,18,43) } } }
+    ]
+  };
+}
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState();
+let pinUnlocked = false;
+let pendingPinAction = null;
+
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 2800);
+}
+
+function applyTheme(key) {
+  const th = THEMES[key] || THEMES.oxford;
+  document.documentElement.style.setProperty('--primary', th.p);
+  document.documentElement.style.setProperty('--primary-light', th.pl);
+  document.documentElement.style.setProperty('--accent', th.a);
+}
+
+function updateLicenseUI() {
+  document.body.classList.toggle('is-demo', state.license === 'DEMO');
+  const b = document.getElementById('licenseBadge');
+  if (state.license === 'PRO') { b.className = 'pill pill-pro'; b.textContent = 'PRO LICENSED'; }
+  else if (state.license === 'EXPIRED') { b.className = 'pill pill-expired'; b.textContent = 'LICENSE EXPIRED'; }
+  else { b.className = 'pill pill-demo'; b.textContent = 'DEMO MODE'; }
+}
+
+function updatePinUI() {
+  const b = document.getElementById('pinBadge');
+  if (pinUnlocked) { b.className = 'pill pill-pin-open'; b.textContent = '🔓 Principal Mode'; }
+  else { b.className = 'pill pill-pin-locked'; b.textContent = '🔒 Principal Locked'; }
+}
+
+function togglePrincipalPin() {
+  if (pinUnlocked) { pinUnlocked = false; updatePinUI(); toast('Principal Mode locked.'); }
+  else requirePin(() => toast('Principal Mode unlocked.'));
+}
+
+function requirePin(fn) {
+  if (pinUnlocked) { fn(); return; }
+  pendingPinAction = fn;
+  document.getElementById('pinDisplay').value = '';
+  document.getElementById('pinModal').classList.add('open');
+}
+function pinKey(k) { const i = document.getElementById('pinDisplay'); if (i.value.length < 4) i.value += k; }
+function pinClear() { document.getElementById('pinDisplay').value = ''; }
+function closePinModal() { document.getElementById('pinModal').classList.remove('open'); pendingPinAction = null; }
+function pinSubmit() {
+  if (document.getElementById('pinDisplay').value === state.pin) {
+    pinUnlocked = true; updatePinUI();
+    const fn = pendingPinAction; closePinModal(); if (fn) fn();
+  } else { toast('Incorrect Principal PIN'); pinClear(); }
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+  refreshAllViews();
+}
+
+function completeRegistration(demoOnly) {
+  const nm = document.getElementById('reg_name').value.trim();
+  const em = document.getElementById('reg_email').value.trim();
+  const key = document.getElementById('reg_key').value.trim().toUpperCase();
+  if (!nm || !em) { toast('Please enter School Name and Official Gmail.'); return; }
+  state.profile.name = nm;
+  state.profile.email = em;
+  state.registered = true;
+  if (!demoOnly && (key === 'TMIL-2026-PRO' || key === 'EDUPULSE-2026')) state.license = 'PRO';
+  else state.license = 'DEMO';
+  saveState();
+  document.getElementById('regModal').classList.remove('open');
+  initUI();
+  toast(state.license === 'PRO' ? 'Registered & Pro Activated!' : 'Started in Free Demo Mode');
+}
+
+function getActiveStudents() { return state.students.filter(s => s.cls === state.activeClass); }
+
+function ensureMarks(s) {
+  if (!s.marks) s.marks = {};
+  if (!s.marks[state.activeTerm]) {
+    s.marks[state.activeTerm] = {};
+    SUBJECTS.forEach(sub => s.marks[state.activeTerm][sub] = makeJkut(0, 0, 0));
+  }
+  return s.marks[state.activeTerm];
+}
+
+function calcSubTotal(m) {
+  const faSum = (m.fa || [0,0,0,0,0,0]).reduce((a,b) => a + Number(b||0), 0);
+  return { faSum, co: Number(m.co||0), sa: Number(m.sa||0), total: faSum + Number(m.co||0) + Number(m.sa||0) };
+}
+
+function evaluateStudent(s) {
+  const termMarks = ensureMarks(s);
+  const rules = state.profile.rules;
+  let grand = 0, max = SUBJECTS.length * 100, failedSubs = [];
+  const subDetails = {};
+  SUBJECTS.forEach(sub => {
+    const c = calcSubTotal(termMarks[sub] || makeJkut(0,0,0));
+    subDetails[sub] = c;
+    grand += c.total;
+    if (c.total < Number(rules.submin)) failedSubs.push(sub);
+  });
+  const pct = +(grand / max * 100).toFixed(1);
+  let grade = pct >= 90 ? 'A+' : pct >= 80 ? 'A' : pct >= 70 ? 'B+' : pct >= 60 ? 'B' : pct >= 50 ? 'C' : pct >= 33 ? 'D' : 'F';
+  let status = 'PASS';
+  if (rules.subwise === 'on') {
+    if (failedSubs.length > Number(rules.compmax) || pct < Number(rules.ovrmin)) status = 'FAIL';
+    else if (failedSubs.length > 0) status = 'COMPARTMENT';
+  } else {
+    if (pct < Number(rules.ovrmin)) status = 'FAIL';
+  }
+  return { grand, max, pct, grade, status, failedSubs, subDetails };
+}
+
+function saveProfile() {
+  state.profile.name = document.getElementById('p_name').value;
+  state.profile.motto = document.getElementById('p_motto').value;
+  state.profile.reg = document.getElementById('p_reg').value;
+  state.profile.addr = document.getElementById('p_addr').value;
+  state.profile.session = document.getElementById('p_session').value;
+  state.profile.principal = document.getElementById('p_principal').value;
+  state.profile.email = document.getElementById('p_email').value;
+  state.profile.theme = document.getElementById('p_theme').value;
+  state.profile.mode = document.getElementById('p_mode').value;
+  state.profile.rules = {
+    subwise: document.getElementById('r_subwise').value,
+    submin: Number(document.getElementById('r_submin').value || 33),
+    ovrmin: Number(document.getElementById('r_ovrmin').value || 33),
+    compmax: Number(document.getElementById('r_compmax').value || 2)
+  };
+  applyTheme(state.profile.theme);
+  saveState(); refreshAllViews(); toast('School Profile & Exam Rules saved.');
+}
+
+function uploadAsset(e, kind) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { state.profile[kind] = r.result; saveState(); refreshAllViews(); toast(kind === 'logo' ? 'Logo updated' : 'Signature updated'); };
+  r.readAsDataURL(f);
+}
+
+function addNewClass() {
+  const c = prompt('Enter new Class & Section (e.g. Class 9 - A):');
+  if (c && !state.classes.includes(c.trim())) {
+    state.classes.push(c.trim()); state.activeClass = c.trim(); saveState(); initUI();
+  }
+}
+function addNewTerm() {
+  const t = prompt('Enter new Exam Term (e.g. Unit Test 1):');
+  if (t && !state.terms.includes(t.trim())) {
+    state.terms.push(t.trim()); state.activeTerm = t.trim(); saveState(); initUI();
+  }
+}
+function changeClassOrTerm() {
+  state.activeClass = document.getElementById('activeClassSel').value;
+  state.activeTerm = document.getElementById('activeTermSel').value;
+  saveState(); refreshAllViews();
+}
+
+function isTermLocked() { return !!state.lockedTerms[state.activeClass + '|' + state.activeTerm]; }
+function toggleTermLock() {
+  const k = state.activeClass + '|' + state.activeTerm;
+  state.lockedTerms[k] = !state.lockedTerms[k];
+  saveState(); renderMarksTable();
+  toast(state.lockedTerms[k] ? 'Term marks locked (read-only).' : 'Term marks unlocked.');
+}
+
+function addStudentPrompt() {
+  const name = prompt('Student Full Name:'); if (!name) return;
+  const father = prompt('Father Name:') || '—';
+  const roll = prompt('Roll No:') || String(100 + state.students.length + 1);
+  state.students.push({
+    id: 'STD-2026-' + String(state.students.length + 1).padStart(3,'0'),
+    roll, name, father, cls: state.activeClass, phone: '', blood: 'O+', addr: 'Pattan, J&K', photo: '', marks: {}
+  });
+  saveState(); refreshAllViews(); toast('Student added.');
+}
+
+function updateJkutCell(stuId, sub, field, idx, val) {
+  const s = state.students.find(x => x.id === stuId); if (!s) return;
+  const m = ensureMarks(s)[sub];
+  let n = Math.max(0, Number(val || 0));
+  if (field === 'fa') { m.fa[idx] = Math.min(5, n); }
+  else if (field === 'co') { m.co = Math.min(20, n); }
+  else if (field === 'sa') { m.sa = Math.min(50, n); }
+  saveState(); renderMarksTable();
+}
+
+function renderMarksTable() {
+  const locked = isTermLocked();
+  const lockBtn = document.getElementById('lockTermBtn');
+  lockBtn.textContent = locked ? '🔒 Term Locked' : '🔓 Term Unlocked';
+  const mode = document.getElementById('marksViewMode').value;
+  const sub = document.getElementById('marksSubjectSel').value || SUBJECTS[0];
+  const stus = getActiveStudents();
+  const wrap = document.getElementById('marksTableWrap');
+  if (!stus.length) { wrap.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);">No students in this class yet. Click "+ Add Student".</div>'; return; }
+
+  if (mode === 'jkut_subject') {
+    let html = `<table><thead><tr><th>Roll</th><th>Student</th><th>FA1/5</th><th>FA2/5</th><th>FA3/5</th><th>FA4/5</th><th>FA5/5</th><th>FA6/5</th><th>FA/30</th><th>Co-Curr/20</th><th>SA/50</th><th>Total/100</th><th>Status</th></tr></thead><tbody>`;
+    stus.forEach(s => {
+      const m = ensureMarks(s)[sub];
+      const c = calcSubTotal(m);
+      const isF = c.total < Number(state.profile.rules.submin);
+      const dis = locked ? 'disabled' : '';
+      html += `<tr><td><b>${s.roll}</b></td><td>${s.name}</td>`;
+      for (let i=0;i<6;i++) html += `<td><input class="num-inp" type="number" min="0" max="5" ${dis} value="${m.fa[i]}" onchange="updateJkutCell('${s.id}','${sub}','fa',${i},this.value)" /></td>`;
+      html += `<td><b>${c.faSum}</b></td>
+        <td><input class="num-inp" type="number" min="0" max="20" ${dis} value="${m.co}" onchange="updateJkutCell('${s.id}','${sub}','co',0,this.value)" /></td>
+        <td><input class="num-inp" type="number" min="0" max="50" ${dis} value="${m.sa}" onchange="updateJkutCell('${s.id}','${sub}','sa',0,this.value)" /></td>
+        <td class="${isF ? 'fail-cell' : ''}"><b>${c.total}${isF?'*':''}</b></td>
+        <td><span class="badge ${isF?'badge-fail':'badge-pass'}">${isF?'FAIL':'PASS'}</span></td></tr>`;
+    });
+    wrap.innerHTML = html + '</tbody></table>';
+  } else {
+    let html = `<table><thead><tr><th>Roll</th><th>Student</th>${SUBJECTS.map(x=>`<th>${x}</th>`).join('')}<th>Total</th><th>%</th><th>Grade</th><th>Result</th></tr></thead><tbody>`;
+    stus.forEach(s => {
+      const ev = evaluateStudent(s);
+      const cls = ev.status === 'PASS' ? 'badge-pass' : ev.status === 'COMPARTMENT' ? 'badge-comp' : 'badge-fail';
+      html += `<tr><td><b>${s.roll}</b></td><td>${s.name}</td>`;
+      SUBJECTS.forEach(sub => {
+        const t = ev.subDetails[sub].total;
+        const isF = t < Number(state.profile.rules.submin);
+        html += `<td class="${isF?'fail-cell':''}">${t}${isF?'*':''}</td>`;
+      });
+      html += `<td><b>${ev.grand}/${ev.max}</b></td><td>${ev.pct}%</td><td><b>${ev.grade}</b></td><td><span class="badge ${cls}">${ev.status}</span></td></tr>`;
+    });
+    wrap.innerHTML = html + '</tbody></table>';
+  }
+}
+
+function exportExcel() {
+  if (state.license === 'EXPIRED') { toast('License expired. Renew to export Excel.'); return; }
+  const wb = XLSX.utils.book_new();
+  const stus = getActiveStudents();
+  const summary = stus.map(s => {
+    const ev = evaluateStudent(s);
+    const row = { Student_ID: s.id, Roll_No: s.roll, Student_Name: s.name, Class: s.cls, Term: state.activeTerm };
+    SUBJECTS.forEach(sub => row[sub] = ev.subDetails[sub].total);
+    row.Total = ev.grand; row.Percentage = ev.pct; row.Grade = ev.grade; row.Result = ev.status;
+    return row;
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Consolidated_Summary');
+  SUBJECTS.forEach(sub => {
+    const rows = stus.map(s => {
+      const m = ensureMarks(s)[sub]; const c = calcSubTotal(m);
+      return { Student_ID: s.id, Roll: s.roll, Name: s.name, FA1: m.fa[0], FA2: m.fa[1], FA3: m.fa[2], FA4: m.fa[3], FA5: m.fa[4], FA6: m.fa[5], FA_30: c.faSum, CoCurr_20: c.co, SA_50: c.sa, Total_100: c.total };
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), sub.slice(0,28));
+  });
+  XLSX.writeFile(wb, `${state.activeClass.replace(/\s+/g,'_')}_${state.activeTerm.replace(/\s+/g,'_')}.xlsx`);
+  toast('Multi-sheet JKUT Excel exported!');
+}
+
+function importExcel(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = (ev) => {
+    const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+    rows.forEach(row => {
+      const s = state.students.find(x => String(x.roll) === String(row.Roll_No || row.Roll));
+      if (s) {
+        const tm = ensureMarks(s);
+        SUBJECTS.forEach(sub => {
+          if (row[sub] !== undefined) {
+            const tot = Number(row[sub]);
+            tm[sub] = { fa: [0,0,0,0,0,0], co: 0, sa: Math.min(50, tot) };
+            if (tot > 50) tm[sub].co = Math.min(20, tot - 50);
+            if (tot > 70) { const rem = tot - 70; tm[sub].fa = [Math.min(5,rem), Math.min(5,Math.max(0,rem-5)), Math.min(5,Math.max(0,rem-10)), Math.min(5,Math.max(0,rem-15)), Math.min(5,Math.max(0,rem-20)), Math.min(5,Math.max(0,rem-25))]; }
+          }
+        });
+      }
+    });
+    saveState(); refreshAllViews(); toast('Excel marks imported!');
+  };
+  r.readAsArrayBuffer(f);
+}
+
+function buildMarksCardHTML(s, tpl) {
+  const ev = evaluateStudent(s);
+  const p = state.profile;
+  const logoHtml = p.logo ? `<img src="${p.logo}" style="height:56px;width:56px;object-fit:contain;border-radius:8px;" />` : `<div style="width:52px;height:52px;border-radius:50%;background:var(--primary);color:var(--accent);display:inline-grid;place-items:center;font-weight:900;font-size:22px;">M</div>`;
+  const sigHtml = p.sig ? `<img src="${p.sig}" style="height:34px;object-fit:contain;" />` : '';
+  const badgeCls = ev.status === 'PASS' ? 'badge-pass' : ev.status === 'COMPARTMENT' ? 'badge-comp' : 'badge-fail';
+  let rows = '';
+  SUBJECTS.forEach(sub => {
+    const m = ensureMarks(s)[sub]; const c = ev.subDetails[sub];
+    const isF = c.total < Number(p.rules.submin);
+    rows += `<tr><td><b>${sub}</b></td><td>${m.fa[0]}</td><td>${m.fa[1]}</td><td>${m.fa[2]}</td><td>${m.fa[3]}</td><td>${m.fa[4]}</td><td>${m.fa[5]}</td><td><b>${c.faSum}</b></td><td>${c.co}</td><td>${c.sa}</td><td class="${isF?'fail-cell':''}"><b>${c.total}${isF?'*':''}</b></td></tr>`;
+  });
+  const header = tpl === 'modern'
+    ? `<div class="mc-header modern"><div><div style="font-size:20px;font-weight:800;">${p.name}</div><div style="font-size:11px;opacity:.85;">${p.addr} • Reg: ${p.reg}</div><div style="font-size:12px;color:var(--accent);font-weight:700;margin-top:4px;">STATEMENT OF MARKS — ${state.activeTerm.toUpperCase()} (${p.session})</div></div>${logoHtml}</div>`
+    : `<div class="mc-header">${logoHtml}<div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:800;color:var(--primary);margin-top:4px;">${p.name}</div><div style="font-size:11px;color:var(--muted);">${p.motto} • ${p.addr}</div><div class="mc-ribbon">JKUT STATEMENT OF MARKS • ${state.activeTerm.toUpperCase()} (${p.session})</div></div>`;
+
+  return `<div class="a4-sheet"><div class="demo-watermark"><span>DEMO VERSION — UNLICENSED</span></div>
+    <div class="mc-royal"><div class="mc-royal-inner">
+      ${header}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px;background:#F8FAFC;padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
+        <div><b>Student Name:</b> ${s.name}</div><div><b>Roll No:</b> ${s.roll} (${s.id})</div>
+        <div><b>Father's Name:</b> ${s.father}</div><div><b>Class:</b> ${s.cls}</div>
+      </div>
+      <table><thead><tr><th>Subject</th><th>FA1</th><th>FA2</th><th>FA3</th><th>FA4</th><th>FA5</th><th>FA6</th><th>FA/30</th><th>Co/20</th><th>SA/50</th><th>Total/100</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="mc-kpi-grid">
+        <div class="mc-kpi"><div class="k">Grand Total</div><div class="v">${ev.grand} / ${ev.max}</div></div>
+        <div class="mc-kpi"><div class="k">Percentage</div><div class="v">${ev.pct}%</div></div>
+        <div class="mc-kpi"><div class="k">Grade</div><div class="v">${ev.grade}</div></div>
+        <div class="mc-kpi"><div class="k">Result</div><div class="v"><span class="badge ${badgeCls}">${ev.status}</span></div></div>
+      </div>
+      ${ev.failedSubs.length ? `<div style="font-size:12px;color:#991B1B;background:#FEE2E2;padding:7px 10px;border-radius:6px;"><b>Subjects Below Pass Mark (${p.rules.submin}%):</b> ${ev.failedSubs.join(', ')}</div>` : ''}
+      <div class="mc-sigs">
+        <div><div class="sig-line">Class Teacher</div></div>
+        <div><div class="sig-line">Exam Controller</div></div>
+        <div>${sigHtml}<div class="sig-line" style="margin-top:${sigHtml?'6px':'34px'};">${p.principal}<br><span style="font-weight:400;font-size:10px;">Principal</span></div></div>
+      </div>
+    </div></div></div>`;
+}
+
+function renderMarksCard() {
+  const stus = getActiveStudents();
+  const s = stus.find(x => x.id === document.getElementById('mcStudentSel').value) || stus[0];
+  if (!s) { document.getElementById('mcPreviewHost').innerHTML = ''; return; }
+  document.getElementById('mcPreviewHost').innerHTML = buildMarksCardHTML(s, document.getElementById('mcTemplateSel').value);
+}
+
+function printBulkMarksCards() {
+  if (state.license === 'EXPIRED') { toast('License expired. Renew to print.'); return; }
+  const tpl = document.getElementById('mcTemplateSel').value;
+  document.getElementById('mcPreviewHost').innerHTML = getActiveStudents().map(s => buildMarksCardHTML(s, tpl)).join('');
+  setTimeout(() => { window.print(); renderMarksCard(); }, 150);
+}
+
+function copyWhatsAppSummary() {
+  const s = getActiveStudents().find(x => x.id === document.getElementById('mcStudentSel').value);
+  if (!s) return;
+  const ev = evaluateStudent(s);
+  const txt = `*${state.profile.name}*\nResult Summary (${state.activeTerm})\nStudent: ${s.name} (Roll ${s.roll})\nClass: ${s.cls}\nTotal: ${ev.grand}/${ev.max} (${ev.pct}%)\nGrade: ${ev.grade} | Result: *${ev.status}*`;
+  navigator.clipboard.writeText(txt);
+  toast('WhatsApp summary copied!');
+}
+
+function renderExamPaper() {
+  const lang = document.getElementById('ex_lang').value;
+  const lines = document.getElementById('ex_qs').value.split('\n').filter(Boolean);
+  let total = 0, qHtml = '';
+  lines.forEach((ln, idx) => {
+    const parts = ln.split('|');
+    const q = (parts[0]||'').trim(); const mk = Number((parts[1]||'5').trim()) || 0;
+    total += mk;
+    qHtml += `<div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;"><div><b>Q${idx+1}.</b> ${q}</div><div style="font-weight:700;white-space:nowrap;">[${mk}]</div></div>`;
+  });
+  document.getElementById('examPreviewHost').innerHTML = `<div class="a4-sheet"><div class="demo-watermark"><span>DEMO VERSION — UNLICENSED</span></div>
+    <div style="text-align:center;border-bottom:2px solid var(--primary);padding-bottom:10px;margin-bottom:14px;">
+      <div style="font-size:20px;font-weight:800;color:var(--primary);">${state.profile.name}</div>
+      <div style="font-size:13px;font-weight:700;margin-top:3px;">${document.getElementById('ex_title').value}</div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px;font-weight:600;">
+        <span>Class: ${state.activeClass}</span><span>Subject: ${document.getElementById('ex_sub').value}</span><span>Time: ${document.getElementById('ex_time').value}</span><span>Max Marks: ${total}</span>
+      </div>
+    </div>
+    <div class="lang-${lang}">${qHtml}</div></div>`;
+}
+
+function renderCertificate() {
+  const s = getActiveStudents().find(x => x.id === document.getElementById('cert_stu').value) || getActiveStudents()[0];
+  if (!s) return;
+  const type = document.getElementById('cert_type').value;
+  const purpose = document.getElementById('cert_purpose').value;
+  const dt = document.getElementById('cert_date').value || new Date().toISOString().slice(0,10);
+  const p = state.profile;
+  document.getElementById('certPreviewHost').innerHTML = `<div class="a4-sheet"><div class="demo-watermark"><span>DEMO VERSION — UNLICENSED</span></div>
+    <div class="mc-royal"><div class="mc-royal-inner" style="text-align:center;padding:30px;">
+      <div style="font-family:'Playfair Display',serif;font-size:26px;font-weight:800;color:var(--primary);">${p.name}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:20px;">${p.addr} • Reg No: ${p.reg}</div>
+      <div class="mc-ribbon" style="font-size:16px;padding:8px 28px;">${type.toUpperCase()} CERTIFICATE</div>
+      <p style="font-size:16px;line-height:2;margin:34px 18px;text-align:justify;">
+        This is to certify that <b>${s.name}</b>, son/daughter of <b>${s.father}</b>, bearing Student ID <b>${s.id}</b> and Roll No. <b>${s.roll}</b>, is/was a bonafide student of <b>${s.cls}</b> during the academic session <b>${p.session}</b>. To the best of our knowledge, their conduct and character have been commendable. This certificate is issued for <b>${purpose}</b>.
+      </p>
+      <div style="display:flex;justify-content:space-between;margin-top:60px;font-size:13px;">
+        <div><b>Date:</b> ${dt}</div>
+        <div><b>${p.principal}</b><br>Principal</div>
+      </div>
+    </div></div></div>`;
+}
+
+function issueAndPrintCert() {
+  const type = document.getElementById('cert_type').value;
+  const doPrint = () => { safePrint('cert'); };
+  if (type === 'Transfer') requirePin(doPrint); else doPrint();
+}
+
+function avatarSvg() {
+  return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="%23E2E8F0"/><circle cx="40" cy="30" r="14" fill="%2394A3B8"/><path d="M16 70c4-14 14-20 24-20s20 6 24 20" fill="%2394A3B8"/></svg>`;
+}
+
+function buildIdCardPair(s, orient) {
+  const p = state.profile;
+  const ph = s.photo || avatarSvg();
+  const cls = orient === 'landscape' ? 'id-card id-landscape' : 'id-card id-portrait';
+  const front = `<div class="${cls}">
+    <div class="id-top-wave"><div style="font-size:10px;font-weight:800;letter-spacing:.5px;">${p.name}</div><div style="font-size:8px;opacity:.85;">STUDENT IDENTITY CARD • ${p.session}</div></div>
+    <div style="padding:6px 10px;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <img class="id-photo" src="${ph}" />
+      <div style="font-weight:800;font-size:12px;color:var(--primary);">${s.name}</div>
+      <div style="font-size:9.5px;color:var(--muted);margin-bottom:4px;">${s.cls} • Roll: ${s.roll}</div>
+      <div style="font-size:9px;text-align:left;line-height:1.45;background:#F8FAFC;padding:5px;border-radius:6px;">
+        <b>ID:</b> ${s.id}<br><b>Father:</b> ${s.father}<br><b>Blood:</b> ${s.blood} • <b>Ph:</b> ${s.phone || '—'}
+      </div>
+    </div>
+  </div>`;
+  const back = `<div class="${cls}">
+    <div class="id-top-wave"><div style="font-size:9.5px;font-weight:800;">EMERGENCY &amp; SCHOOL INFO</div></div>
+    <div style="padding:10px;font-size:9.5px;line-height:1.6;flex:1;">
+      <b>Address:</b> ${s.addr || '—'}<br><b>School:</b> ${p.name}<br><b>Contact:</b> ${p.addr}<br>
+      <div style="margin-top:10px;padding:6px;border:1px dashed var(--primary);text-align:center;font-weight:700;font-size:9px;">If found, please return to School Office.</div>
+    </div>
+  </div>`;
+  return front + back;
+}
+
+function renderIdCards() {
+  const s = getActiveStudents().find(x => x.id === document.getElementById('idStudentSel').value) || getActiveStudents()[0];
+  if (!s) return;
+  document.getElementById('idPreviewHost').innerHTML = `<div class="id-mat">${buildIdCardPair(s, document.getElementById('idOrientSel').value)}</div>`;
+}
+
+function bulkUploadPhotos(e) {
+  const files = Array.from(e.target.files || []);
+  let matched = 0;
+  files.forEach(f => {
+    const roll = f.name.replace(/\.[^.]+$/, '');
+    const s = state.students.find(x => String(x.roll) === roll);
+    if (s) {
+      matched++;
+      const r = new FileReader();
+      r.onload = () => { s.photo = r.result; saveState(); renderIdCards(); };
+      r.readAsDataURL(f);
+    }
+  });
+  toast(`Matched ${matched} student photo(s) by Roll Number.`);
+}
+
+function printBatchIdCards() {
+  if (state.license === 'EXPIRED') { toast('License expired.'); return; }
+  const orient = document.getElementById('idOrientSel').value;
+  const cards = getActiveStudents().map(s => buildIdCardPair(s, orient)).join('');
+  document.getElementById('idPreviewHost').innerHTML = `<div class="a4-sheet"><div class="demo-watermark"><span>DEMO VERSION</span></div><div class="id-batch-grid">${cards}</div></div>`;
+  setTimeout(() => { window.print(); renderIdCards(); }, 150);
+}
+
+function renderNotes() {
+  const lang = document.getElementById('nt_lang').value;
+  document.getElementById('notesPreviewHost').innerHTML = `<div class="a4-sheet"><div class="demo-watermark"><span>DEMO VERSION — UNLICENSED</span></div>
+    <div style="border-bottom:3px solid var(--accent);padding-bottom:8px;margin-bottom:14px;">
+      <div style="font-size:18px;font-weight:800;color:var(--primary);">${state.profile.name}</div>
+      <div style="font-size:14px;font-weight:700;margin-top:4px;">${document.getElementById('nt_title').value}</div>
+      <div style="font-size:11px;color:var(--muted);">${document.getElementById('nt_sub').value} • Session ${state.profile.session}</div>
+    </div>
+    <div class="lang-${lang}" style="white-space:pre-wrap;font-size:14px;">${document.getElementById('nt_body').value}</div></div>`;
+}
+
+function safePrint() {
+  if (state.license === 'EXPIRED') { toast('License expired. Renew to print.'); return; }
+  window.print();
+}
+
+function saveSyncUrl() {
+  state.syncUrl = document.getElementById('sync_url').value.trim();
+  saveState(); toast('Sync URL saved.');
+}
+
+async function pushToDrive() {
+  const url = document.getElementById('sync_url').value.trim() || state.syncUrl;
+  if (!url) { toast('Paste your Google Apps Script Web App URL first.'); return; }
+  const st = document.getElementById('syncStatus');
+  st.textContent = 'Pushing Marks_Cards to Google Drive...';
+  const rows = [];
+  state.students.forEach(s => {
+    const tm = ensureMarks(s);
+    SUBJECTS.forEach(sub => {
+      const m = tm[sub]; const c = calcSubTotal(m);
+      rows.push({
+        Record_ID: `${s.id}_${state.activeTerm}_${sub}`, Student_ID: s.id, Student_Name: s.name,
+        Class: s.cls, Section: '', Exam_Term: state.activeTerm, Subject: sub,
+        FA1: m.fa[0], FA2: m.fa[1], FA3: m.fa[2], FA4: m.fa[3], FA5: m.fa[4], FA6: m.fa[5],
+        FA_Total_30: c.faSum, Co_Curricular_20: c.co, SA_50: c.sa, Total_100: c.total,
+        Result: c.total >= state.profile.rules.submin ? 'PASS' : 'FAIL', Last_Updated: new Date().toISOString()
+      });
+    });
+  });
+  try {
+    await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tab: 'Marks_Cards', rows }) });
+    st.textContent = `Synced ${rows.length} rows to Google Drive at ${new Date().toLocaleTimeString()}.`;
+    toast('Pushed to Google Drive!');
+  } catch (err) {
+    st.textContent = 'Sync error: ' + err.message;
+  }
+}
+
+async function pullFromDrive() {
+  const url = document.getElementById('sync_url').value.trim() || state.syncUrl;
+  if (!url) { toast('Paste your Google Apps Script Web App URL first.'); return; }
+  const st = document.getElementById('syncStatus');
+  st.textContent = 'Pulling latest data from Google Drive...';
+  try {
+    const res = await fetch(url);
+    const json = await res.json();
+    if (json.status === 'ok') {
+      st.textContent = `Pulled successfully at ${new Date().toLocaleTimeString()} (${(json.data.Marks_Cards||[]).length} mark rows found).`;
+      toast('Pulled latest Drive data!');
+    }
+  } catch (err) {
+    st.textContent = 'Pull failed: check that Web App access is set to "Anyone".';
+  }
+}
+
+function activateLicense() {
+  const k = document.getElementById('lic_input').value.trim().toUpperCase();
+  if (k === 'TMIL-2026-PRO' || k === 'EDUPULSE-2026') {
+    state.license = 'PRO'; saveState(); updateLicenseUI(); toast('PRO License Activated! Watermarks removed.');
+  } else toast('Invalid License Key.');
+}
+function simulateExpired() { state.license = 'EXPIRED'; saveState(); updateLicenseUI(); toast('Simulated Expired License.'); }
+function changePrincipalPin() {
+  const np = prompt('Enter new 4-digit Principal PIN:');
+  if (np && /^\d{4}$/.test(np)) { state.pin = np; saveState(); toast('Principal PIN updated.'); }
+}
+function resetAllData() { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+
+function refreshAllViews() {
+  const stus = getActiveStudents();
+  ['mcStudentSel', 'cert_stu', 'idStudentSel'].forEach(id => {
+    const el = document.getElementById(id);
+    const prev = el.value;
+    el.innerHTML = stus.map(s => `<option value="${s.id}">${s.roll} — ${s.name}</option>`).join('');
+    if (prev && stus.some(x => x.id === prev)) el.value = prev;
+  });
+  renderMarksTable(); renderMarksCard(); renderExamPaper(); renderCertificate(); renderIdCards(); renderNotes();
+}
+
+function initUI() {
+  applyTheme(state.profile.theme);
+  updateLicenseUI();
+  updatePinUI();
+  document.getElementById('activeClassSel').innerHTML = state.classes.map(c => `<option ${c===state.activeClass?'selected':''}>${c}</option>`).join('');
+  document.getElementById('activeTermSel').innerHTML = state.terms.map(t => `<option ${t===state.activeTerm?'selected':''}>${t}</option>`).join('');
+  document.getElementById('marksSubjectSel').innerHTML = SUBJECTS.map(s => `<option>${s}</option>`).join('');
+  document.getElementById('p_name').value = state.profile.name;
+  document.getElementById('p_motto').value = state.profile.motto;
+  document.getElementById('p_reg').value = state.profile.reg;
+  document.getElementById('p_addr').value = state.profile.addr;
+  document.getElementById('p_session').value = state.profile.session;
+  document.getElementById('p_principal').value = state.profile.principal;
+  document.getElementById('p_email').value = state.profile.email;
+  document.getElementById('p_theme').value = state.profile.theme;
+  document.getElementById('p_mode').value = state.profile.mode;
+  document.getElementById('r_subwise').value = state.profile.rules.subwise;
+  document.getElementById('r_submin').value = state.profile.rules.submin;
+  document.getElementById('r_ovrmin').value = state.profile.rules.ovrmin;
+  document.getElementById('r_compmax').value = state.profile.rules.compmax;
+  document.getElementById('sync_url').value = state.syncUrl || '';
+  if (!state.registered) document.getElementById('regModal').classList.add('open');
+  refreshAllViews();
+}
+
+initUI();
+</script>
+</body>
+</html>
